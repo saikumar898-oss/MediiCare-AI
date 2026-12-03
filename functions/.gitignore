@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Local env & secrets
+.env
+.env.*
+*.local
+serviceAccountKey*.json
+*.secret
+
+# Logs
+*.log
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*

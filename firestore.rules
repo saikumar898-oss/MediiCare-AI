@@ -1,0 +1,286 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for secure authorization
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function userDocExists() {
+      return isAuthenticated() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function getUserRole() {
+      return userDocExists()
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', 'patient')
+        : null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.role == 'hospital_admin' || 
+        getUserRole() == 'hospital_admin'
+      );
+    }
+
+    function isDoctor() {
+      return isAuthenticated() && (
+        (request.auth.token.role == 'doctor' && request.auth.token.get('verified', false) == true) ||
+        (userDocExists() &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '') == 'doctor' &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('doctorStatus', '') == 'approved')
+      );
+    }
+
+    // -------------------------------------------------------------
+    // USERS COLLECTION
+    // -------------------------------------------------------------
+    match /users/{userId} {
+      // Patients can read their own profile; Doctors and Admins can view user directory
+      allow read: if isAuthenticated() && (isOwner(userId) || isDoctor() || isAdmin());
+      
+      // User can create their own profile as 'patient', 'doctor' (pending_verification), or 'hospital_admin' with valid invitation
+      allow create: if isAuthenticated() && (
+        isAdmin() ||
+        (isOwner(userId) && (
+          (request.resource.data.get('role', 'patient') == 'patient' &&
+           request.resource.data.get('doctorStatus', 'active') != 'approved') ||
+          (request.resource.data.get('role', '') == 'doctor' &&
+           request.resource.data.get('doctorStatus', '') == 'pending_verification') ||
+          (request.resource.data.get('role', '') == 'hospital_admin' &&
+           request.resource.data.get('invitationToken', '') != '' &&
+           exists(/databases/$(database)/documents/adminInvitations/$(request.resource.data.get('invitationToken', ''))) &&
+           get(/databases/$(database)/documents/adminInvitations/$(request.resource.data.get('invitationToken', ''))).data.status == 'pending')
+        ))
+      );
+      
+      // User can update permitted profile/onboarding fields but cannot self-escalate role or doctorStatus
+      allow update: if isAuthenticated() && (
+        isAdmin() || 
+        (isOwner(userId) && 
+         request.resource.data.get('role', 'patient') == resource.data.get('role', 'patient') &&
+         request.resource.data.get('doctorStatus', null) == resource.data.get('doctorStatus', null) &&
+         request.resource.data.get('accountStatus', null) == resource.data.get('accountStatus', null))
+      );
+
+      // Only administrators can remove user records
+      allow delete: if isAdmin();
+
+      // -------------------------------------------------------------
+      // USER CONVERSATIONS & CHAT MESSAGES
+      // -------------------------------------------------------------
+      match /conversations/{conversationId} {
+        allow read, write: if isAuthenticated() && isOwner(userId);
+
+        match /messages/{messageId} {
+          allow read, write: if isAuthenticated() && isOwner(userId);
+        }
+      }
+    }
+
+    // -------------------------------------------------------------
+    // DOCTORS COLLECTION
+    // -------------------------------------------------------------
+    match /doctors/{doctorId} {
+      allow read: if isAuthenticated();
+      // Doctor can create initial record with pending status or update their schedule/bio (cannot self-approve status)
+      allow create: if isAuthenticated() && (
+        (isOwner(doctorId) &&
+         request.resource.data.get('status', '') == 'pending' &&
+         request.resource.data.get('doctorStatus', '') == 'pending_verification') || 
+        isAdmin()
+      );
+      allow update: if isAuthenticated() && (
+        isAdmin() || 
+        (isOwner(doctorId) &&
+         request.resource.data.get('status', null) == resource.data.get('status', null) &&
+         request.resource.data.get('doctorStatus', null) == resource.data.get('doctorStatus', null))
+      );
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------
+    // DEPARTMENTS COLLECTION
+    // -------------------------------------------------------------
+    match /departments/{departmentId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------
+    // APPOINTMENTS COLLECTION
+    // -------------------------------------------------------------
+    match /appointments/{appointmentId} {
+      allow read: if isAuthenticated() && (
+        resource.data.patientId == request.auth.uid || 
+        resource.data.doctorId == request.auth.uid || 
+        isAdmin()
+      );
+
+      allow create: if isAuthenticated() && (
+        request.resource.data.patientId == request.auth.uid || 
+        isDoctor() || 
+        isAdmin()
+      );
+
+      allow update: if isAuthenticated() && (
+        isAdmin() ||
+        (resource.data.doctorId == request.auth.uid &&
+         request.resource.data.patientId == resource.data.patientId) ||
+        (resource.data.patientId == request.auth.uid &&
+         request.resource.data.patientId == resource.data.patientId &&
+         request.resource.data.doctorId == resource.data.doctorId)
+      );
+
+      allow delete: if isAuthenticated() && (
+        resource.data.patientId == request.auth.uid || 
+        isAdmin()
+      );
+    }
+
+    // -------------------------------------------------------------
+    // MEDICAL REPORTS COLLECTION
+    // -------------------------------------------------------------
+    match /medicalReports/{reportId} {
+      allow read: if isAuthenticated() && (
+        resource.data.patientId == request.auth.uid || 
+        isDoctor() || 
+        isAdmin()
+      );
+
+      allow create: if isAuthenticated() && (
+        request.resource.data.patientId == request.auth.uid || 
+        isDoctor() || 
+        isAdmin()
+      );
+
+      allow update, delete: if isAuthenticated() && (
+        resource.data.patientId == request.auth.uid || 
+        isDoctor() || 
+        isAdmin()
+      );
+    }
+
+    // -------------------------------------------------------------
+    // CONSULTATIONS COLLECTION
+    // -------------------------------------------------------------
+    match /consultations/{consultationId} {
+      allow read: if isAuthenticated() && (
+        resource.data.patientId == request.auth.uid || 
+        resource.data.doctorId == request.auth.uid || 
+        isAdmin()
+      );
+
+      allow create, update: if isDoctor() || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------
+    // PRESCRIPTIONS COLLECTION
+    // -------------------------------------------------------------
+    match /prescriptions/{prescriptionId} {
+      allow read: if isAuthenticated() && (
+        resource.data.patientId == request.auth.uid || 
+        isDoctor() || 
+        isAdmin()
+      );
+
+      allow create, update, delete: if isDoctor() || isAdmin();
+    }
+
+    // -------------------------------------------------------------
+    // SYMPTOM EVALUATION LOGS
+    // -------------------------------------------------------------
+    match /symptomLogs/{logId} {
+      allow read: if isAuthenticated() && (
+        resource.data.patientId == request.auth.uid || 
+        isDoctor() || 
+        isAdmin()
+      );
+
+      allow create: if isAuthenticated() && (
+        request.resource.data.patientId == request.auth.uid
+      );
+
+      allow delete: if isAuthenticated() && (
+        resource.data.patientId == request.auth.uid || 
+        isAdmin()
+      );
+    }
+
+    // -------------------------------------------------------------
+    // AUDIT LOGS (ADMIN ONLY, IMMUTABLE)
+    // -------------------------------------------------------------
+    match /auditLogs/{logId} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // -------------------------------------------------------------
+    // DOCTOR VERIFICATION APPLICATIONS
+    // -------------------------------------------------------------
+    match /doctorApplications/{applicationId} {
+      // Clinician applicant can read their own submission; Admins can read all
+      allow read: if isAuthenticated() && (
+        resource.data.doctorId == request.auth.uid || 
+        resource.data.applicantId == request.auth.uid ||
+        resource.data.uid == request.auth.uid ||
+        applicationId == request.auth.uid ||
+        isAdmin()
+      );
+
+      // Authenticated applicants can submit applications in 'pending_verification' status for their own UID
+      allow create: if isAuthenticated() && (
+        (request.resource.data.status == 'pending_verification' && 
+         (request.resource.data.doctorId == request.auth.uid || 
+          request.resource.data.uid == request.auth.uid || 
+          applicationId == request.auth.uid)) || 
+        isAdmin()
+      );
+
+      // Only administrators can review, approve, reject, or update application status
+      allow update, delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------
+    // ADMIN INVITATIONS (ZERO-TRUST SINGLE-USE TOKENS)
+    // -------------------------------------------------------------
+    match /adminInvitations/{invitationId} {
+      // Unauthenticated users can look up a specific token by ID; only admins can list all invitations
+      allow get: if true;
+      allow list: if isAdmin();
+
+      // Only hospital administrators can generate or remove invitations
+      allow create, delete: if isAdmin();
+
+      // Only administrators or authenticated redeeming user can transition status from pending to redeemed
+      allow update: if isAdmin() || (
+        isAuthenticated() && 
+        resource.data.status == 'pending' &&
+        request.resource.data.status == 'redeemed' &&
+        request.resource.data.redeemedBy == request.auth.uid
+      );
+    }
+
+    // -------------------------------------------------------------
+    // SEQUENTIAL IDENTIFIER COUNTERS
+    // -------------------------------------------------------------
+    match /counters/{counterId} {
+      // Authenticated users can read and monotonically increment sequential counters (+1), never delete
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        counterId.matches('^(patient|doctor|hospital_admin)_[0-9]{4}$') &&
+        request.resource.data.currentSequence == 1;
+      allow update: if isAuthenticated() &&
+        counterId.matches('^(patient|doctor|hospital_admin)_[0-9]{4}$') &&
+        request.resource.data.currentSequence == resource.data.currentSequence + 1;
+      allow delete: if false;
+    }
+  }
+}

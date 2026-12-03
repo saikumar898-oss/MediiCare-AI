@@ -1,0 +1,497 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary-navy: #071827;
+  --color-deep-navy: #061321;
+  --color-primary-teal: #0D9488;
+  --color-cyan-accent: #22D3EE;
+  --color-mint-accent: #5EEAD4;
+  --color-main-bg: #F4F8FB;
+  --color-card-bg: #FFFFFF;
+  --color-text-primary: #172B3A;
+  --color-text-secondary: #64748B;
+  --color-border: #DCE5EC;
+  --color-success: #15803D;
+  --color-warning: #D97706;
+  --color-error: #DC2626;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-main-bg);
+    color: var(--color-text-primary);
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+    @apply antialiased selection:bg-teal-500/20 selection:text-teal-900;
+  }
+}
+
+/* Healthcare clean card & button utilities */
+.med-card {
+  background: #ffffff;
+  border: 1px solid #DCE5EC;
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px 0 rgba(11, 31, 51, 0.04), 0 1px 2px -1px rgba(11, 31, 51, 0.04);
+}
+
+.med-card-hover {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.med-card-hover:hover {
+  border-color: #0D9488;
+  box-shadow: 0 10px 20px -3px rgba(11, 31, 51, 0.06), 0 4px 6px -4px rgba(11, 31, 51, 0.04);
+  transform: translateY(-2px);
+}
+
+.med-input {
+  background: #ffffff;
+  border: 1px solid #DCE5EC;
+  color: #172B3A;
+  border-radius: 0.75rem;
+  transition: all 0.2s ease-in-out;
+}
+
+.med-input:focus {
+  border-color: #0D9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+  outline: none;
+}
+
+.med-btn-primary {
+  background-color: #0D9488;
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  transition: all 0.2s ease-in-out;
+}
+
+.med-btn-primary:hover {
+  background-color: #0F766E;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+}
+
+.med-btn-navy {
+  background-color: #0B1F33;
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  transition: all 0.2s ease-in-out;
+}
+
+.med-btn-navy:hover {
+  background-color: #061525;
+}
+
+.med-badge-teal {
+  background-color: #CCFBF1;
+  color: #0F766E;
+  border: 1px solid #99F6E4;
+}
+
+.med-badge-navy {
+  background-color: #E2E8F0;
+  color: #0B1F33;
+  border: 1px solid #CBD5E1;
+}
+
+/* Dark mode / Auth panel glass helpers */
+.dark-auth-panel {
+  background: #0b132b;
+  color: #f8fafc;
+}
+
+.glass-input {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  transition: all 0.2s ease-in-out;
+}
+
+.glass-input:focus {
+  background: rgba(15, 23, 42, 0.9);
+  border-color: #22d3ee;
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.25);
+  outline: none;
+}
+
+/* ==========================================================================
+   Chrome & WebKit Autofill Styling Overrides (MediCare AI Dark Navy Theme)
+   ========================================================================== */
+
+/* Universal Dark Authentication & Form Inputs Autofill */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+textarea:-webkit-autofill:active,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus,
+select:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0px 1000px #071725 inset !important;
+  box-shadow: 0 0 0px 1000px #071725 inset !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  color: #FFFFFF !important;
+  caret-color: #22D3EE !important;
+  font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-size: inherit;
+  transition: background-color 5000s ease-in-out 0s;
+  border-radius: inherit;
+}
+
+/* Autofilled Input on Hover */
+input:-webkit-autofill:hover,
+textarea:-webkit-autofill:hover,
+select:-webkit-autofill:hover {
+  -webkit-box-shadow: 0 0 0px 1000px #071725 inset !important;
+  box-shadow: 0 0 0px 1000px #071725 inset !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* Autofilled Input on Focus (Cyan Glow & Border) */
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0px 1000px #071725 inset, 0 0 0 2px rgba(34, 211, 238, 0.2) !important;
+  box-shadow: 0 0 0px 1000px #071725 inset, 0 0 0 2px rgba(34, 211, 238, 0.2) !important;
+  border-color: #22D3EE !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  outline: none !important;
+}
+
+/* Error State Overrides for Autofilled Inputs */
+input[class*="border-rose"]:-webkit-autofill,
+input[class*="border-rose"]:-webkit-autofill:hover,
+input[class*="border-rose"]:-webkit-autofill:active {
+  border-color: rgba(244, 63, 94, 0.6) !important;
+}
+
+input[class*="border-rose"]:-webkit-autofill:focus {
+  border-color: #F43F5E !important;
+  -webkit-box-shadow: 0 0 0px 1000px #071725 inset, 0 0 0 2px rgba(244, 63, 94, 0.25) !important;
+  box-shadow: 0 0 0px 1000px #071725 inset, 0 0 0 2px rgba(244, 63, 94, 0.25) !important;
+}
+
+/* Glass Input Autofill Variant */
+.glass-input:-webkit-autofill,
+.glass-input:-webkit-autofill:hover,
+.glass-input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0px 1000px rgba(15, 23, 42, 0.95) inset !important;
+  box-shadow: 0 0 0px 1000px rgba(15, 23, 42, 0.95) inset !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+.glass-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0px 1000px rgba(15, 23, 42, 0.95) inset, 0 0 0 3px rgba(6, 182, 212, 0.25) !important;
+  box-shadow: 0 0 0px 1000px rgba(15, 23, 42, 0.95) inset, 0 0 0 3px rgba(6, 182, 212, 0.25) !important;
+  border-color: #22D3EE !important;
+}
+
+/* Light Theme Medical Inputs (.med-input) Autofill */
+.med-input:-webkit-autofill,
+.med-input:-webkit-autofill:hover,
+.med-input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0px 1000px #FFFFFF inset !important;
+  box-shadow: 0 0 0px 1000px #FFFFFF inset !important;
+  -webkit-text-fill-color: #172B3A !important;
+  color: #172B3A !important;
+  caret-color: #0D9488 !important;
+}
+
+.med-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0px 1000px #FFFFFF inset, 0 0 0 3px rgba(13, 148, 136, 0.15) !important;
+  box-shadow: 0 0 0px 1000px #FFFFFF inset, 0 0 0 3px rgba(13, 148, 136, 0.15) !important;
+  border-color: #0D9488 !important;
+}
+
+/* Placeholder Styling Integrity */
+::placeholder {
+  color: #64748B !important;
+  opacity: 1;
+}
+
+:-ms-input-placeholder {
+  color: #64748B !important;
+}
+
+::-ms-input-placeholder {
+  color: #64748B !important;
+}
+
+/* Custom friendly scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #030B19;
+}
+::-webkit-scrollbar-thumb {
+  background: #1B354A;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #0D9488;
+}
+
+/* Traveling Continuous ECG Electrical Waveform Pulse */
+@keyframes ecgTravelPulse {
+  0% {
+    stroke-dashoffset: 800;
+  }
+  100% {
+    stroke-dashoffset: -800;
+  }
+}
+
+.animate-ecg-travel {
+  stroke-dasharray: 140 660;
+  animation: ecgTravelPulse 2.6s linear infinite;
+}
+
+@keyframes innerEcgTravelPulse {
+  0% {
+    stroke-dashoffset: 700;
+  }
+  100% {
+    stroke-dashoffset: -700;
+  }
+}
+
+.animate-inner-ecg-travel {
+  stroke-dasharray: 120 580;
+  animation: innerEcgTravelPulse 2.4s linear infinite;
+}
+
+@keyframes heartbeatPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.026);
+  }
+  26% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.016);
+  }
+  50% {
+    transform: scale(1);
+  }
+}
+
+.animate-heartbeat-rhythm {
+  animation: heartbeatPulse 2.6s ease-in-out infinite;
+  transform-origin: 250px 220px;
+}
+
+@keyframes pulseSlow {
+  0%, 100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulseSlow 3s ease-in-out infinite;
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-gentle {
+  animation: floatGentle 4s ease-in-out infinite;
+}
+
+/* Medical Subtle Cross & Grid Pattern for Auth & Healthcare surfaces */
+.medical-pattern-bg {
+  background-image: 
+    radial-gradient(circle at 1px 1px, rgba(34, 211, 238, 0.08) 1px, transparent 0),
+    linear-gradient(to right, rgba(13, 148, 136, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(13, 148, 136, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px, 64px 64px, 64px 64px;
+}
+
+@keyframes authFadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-auth-in {
+  animation: authFadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fieldFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-field-in {
+  animation: fieldFadeIn 0.3s ease-out forwards;
+}
+
+/* Glass Card Smooth Lift & Teal Glow Transitions */
+.med-glass-card {
+  background: rgba(11, 28, 46, 0.75);
+  border: 1px solid rgba(34, 211, 238, 0.16);
+  backdrop-filter: blur(8px);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.med-glass-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(34, 211, 238, 0.5);
+  box-shadow: 0 12px 28px -6px rgba(3, 11, 25, 0.7), 0 0 20px -4px rgba(34, 211, 238, 0.15);
+}
+
+/* Auth Background Visuals: Floating Medical Icons & Particle Drift */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+}
+
+@keyframes floatSlower {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(-3deg);
+  }
+}
+
+@keyframes floatReverse {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(12px) rotate(2deg);
+  }
+}
+
+@keyframes glowSlow {
+  0%, 100% {
+    opacity: 0.15;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes particleDrift1 {
+  0%, 100% {
+    transform: translate(0px, 0px);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translate(15px, -20px);
+    opacity: 0.6;
+  }
+}
+
+@keyframes particleDrift2 {
+  0%, 100% {
+    transform: translate(0px, 0px);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate(-18px, 16px);
+    opacity: 0.65;
+  }
+}
+
+@keyframes particleDrift3 {
+  0%, 100% {
+    transform: translate(0px, 0px);
+    opacity: 0.15;
+  }
+  50% {
+    transform: translate(12px, 14px);
+    opacity: 0.5;
+  }
+}
+
+@keyframes ecgBgTravelPulse {
+  0% {
+    stroke-dashoffset: 1200;
+  }
+  100% {
+    stroke-dashoffset: -1200;
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 7s ease-in-out infinite;
+}
+
+.animate-float-slower {
+  animation: floatSlower 10s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: floatReverse 8.5s ease-in-out infinite;
+}
+
+.animate-glow-slow {
+  animation: glowSlow 6s ease-in-out infinite;
+}
+
+.animate-drift-1 {
+  animation: particleDrift1 12s ease-in-out infinite;
+}
+
+.animate-drift-2 {
+  animation: particleDrift2 15s ease-in-out infinite;
+}
+
+.animate-drift-3 {
+  animation: particleDrift3 18s ease-in-out infinite;
+}
+
+.animate-ecg-bg {
+  stroke-dasharray: 180 1020;
+  animation: ecgBgTravelPulse 8s linear infinite;
+}
+
+/* Accessibility: Respect Reduced Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

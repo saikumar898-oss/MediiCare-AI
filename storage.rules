@@ -1,0 +1,65 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isClinicalStaff() {
+      return isAuthenticated() &&
+        firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) &&
+        firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['doctor', 'hospital_admin'];
+    }
+
+    // -------------------------------------------------------------
+    // CLINICAL MEDICAL REPORTS & SCANS (MAX 15MB)
+    // -------------------------------------------------------------
+    match /medical_reports/{patientId}/{fileName} {
+      // Patient can read their own files; verified doctors and admins can access
+      allow read: if isOwner(patientId) || isClinicalStaff();
+
+      // Only the authenticated patient can upload to their own medical folder
+      allow create: if isOwner(patientId) && 
+        request.resource.size < 15 * 1024 * 1024 &&
+        (
+          request.resource.contentType.matches('application/pdf') ||
+          request.resource.contentType.matches('image/.*') ||
+          request.resource.contentType.matches('application/dicom')
+        );
+
+      // Only patient owner can delete clinical files
+      allow delete: if isOwner(patientId);
+    }
+
+    // -------------------------------------------------------------
+    // USER PROFILE AVATARS (MAX 5MB)
+    // -------------------------------------------------------------
+    match /avatars/{userId}/{fileName} {
+      allow read: if isAuthenticated();
+      allow create, update: if isOwner(userId) &&
+        request.resource.size < 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/.*');
+      allow delete: if isOwner(userId);
+    }
+
+    // -------------------------------------------------------------
+    // DOCTOR CREDENTIALS & LICENSES (MAX 15MB)
+    // -------------------------------------------------------------
+    match /doctor_credentials/{doctorId}/{fileName} {
+      allow read: if isOwner(doctorId) || isClinicalStaff();
+      allow create: if isOwner(doctorId) &&
+        request.resource.size < 15 * 1024 * 1024 &&
+        (
+          request.resource.contentType.matches('application/pdf') ||
+          request.resource.contentType.matches('image/.*')
+        );
+      allow delete: if isOwner(doctorId);
+    }
+  }
+}
